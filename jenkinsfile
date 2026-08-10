@@ -1,0 +1,31 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Pull') {
+            steps {
+                git branch: 'main', url: 'https://github.com/SanjayTomar22/cdec-terraform.git'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh '''terraform init
+                      terraform plan'''
+            }
+        }
+        stage('Approve') {
+            steps {
+                timeout(15) {
+                  input message: 'Shall we proceed ?' , ok: "Approve"
+                }
+                
+            }
+        }
+        stage('Apply') {
+            steps {
+                sh '''terraform apply --auto-approve
+                    '''
+            }
+        }
+    }
+}
